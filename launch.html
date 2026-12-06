@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>DEX MoDz HEN // DEX MoDz</title>
+    <link rel="icon" href="dex-logo.svg" type="image/x-icon" />
+    <style>
+      :root {
+        --bg:    #020805;
+        --panel: #06120a;
+        --sunk:  #081a0e;
+        --line:  #124526;
+        --fg:    #c8c8c8;
+        --bright:#ffffff;
+        --dim:   #27834b;
+        --faint: #174027;
+        --ok:    #00ff66;
+        --bad:   #ff5555;
+        --warn:  #cc6600;
+        --sans:  "Segoe UI", system-ui, sans-serif;
+        --mono:  Consolas, "DejaVu Sans Mono", monospace;
+      }
+      * { box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        padding: 0;
+        min-height: 100%;
+        background: var(--bg);
+        color: var(--fg);
+        font: 15px/1.45 var(--sans);
+      }
+
+      /* ── top brand bar ── */
+      #brand {
+        padding: 8px 14px;
+        border-bottom: 1px solid var(--line);
+        background: var(--panel);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+      }
+      #brand img {
+        width: 20px;
+        height: 20px;
+        filter: drop-shadow(0 0 4px #00ff66);
+      }
+      #brand b {
+        color: var(--bright);
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+      }
+      #brand .brand-sep {
+        color: var(--ok);
+        font: 11px/1 var(--mono);
+        letter-spacing: 0.08em;
+        opacity: 0.7;
+      }
+
+      #ramBox {
+        overflow: hidden;
+        padding: 5px 10px;
+        border-bottom: 1px solid var(--line);
+        background: var(--sunk);
+        color: var(--ok);
+        font: 11px/1.4 var(--mono);
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      #spin {
+        position: fixed;
+        top: calc(50% + 20px);
+        left: 50%;
+        width: 46px;
+        height: 46px;
+        margin: -23px 0 0 -23px;
+        border: 4px solid var(--line);
+        border-top-color: var(--ok);
+        border-radius: 50%;
+        animation: spin 0.9s linear infinite;
+      }
+      @keyframes spin { to { transform: rotate(360deg); } }
+
+      #msg {
+        position: fixed;
+        top: 50%;
+        left: 0;
+        right: 0;
+        transform: translateY(-50%);
+        display: none;
+        text-align: center;
+        font-size: 16px;
+        letter-spacing: 0.5px;
+      }
+
+      #state, #out { display: none; }
+
+      body.done #spin, body.fail #spin { display: none; }
+      body.fail #msg {
+        display: block;
+        color: var(--bad);
+        font-size: 15px;
+        letter-spacing: 0.5px;
+        padding: 0 24px;
+      }
+
+      /* ── done state: full-screen DEX MoDz HEN success overlay ── */
+      body.done #ramBox { display: none; }
+      body.done #msg {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 20px;
+        position: fixed;
+        inset: 0;
+        top: 0;
+        transform: none;
+        z-index: 100;
+        background: #060000;
+        color: #00ff66;
+        font: 700 30px/1.2 var(--mono);
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        text-shadow: 0 0 24px rgba(0,255,102,.75), 0 0 56px rgba(0,255,102,.35);
+        animation: henGlow 2.8s ease-in-out infinite alternate;
+      }
+      body.done #msg::before {
+        content: '';
+        display: block;
+        width: 72px;
+        height: 72px;
+        background: url('dex-logo.svg') center / contain no-repeat;
+        filter: drop-shadow(0 0 18px #00ff66) drop-shadow(0 0 36px rgba(0,255,102,.5));
+        animation: iconPulse 2.5s ease-in-out infinite;
+      }
+      body.done #msg::after {
+        content: 'DEX MoDz HEN AKTIV  ·  DEX MoDz';
+        font: 400 11px/1 var(--mono);
+        color: #258047;
+        letter-spacing: 0.14em;
+        text-shadow: none;
+        text-transform: uppercase;
+      }
+      @keyframes henGlow {
+        from { text-shadow: 0 0 24px rgba(0,255,102,.75), 0 0 56px rgba(0,255,102,.35); }
+        to   { text-shadow: 0 0 36px rgba(85,255,153,.95), 0 0 72px rgba(0,255,102,.55); }
+      }
+      @keyframes iconPulse {
+        0%, 100% { filter: drop-shadow(0 0 18px #00ff66) drop-shadow(0 0 36px rgba(0,255,102,.5)); }
+        50%       { filter: drop-shadow(0 0 28px #55ff99) drop-shadow(0 0 56px rgba(85,255,153,.7)); }
+      }
+
+      body.log {
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+      }
+      body.log #spin, body.log #msg { display: none; }
+      body.log #wrap {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        min-height: 0;
+        padding: 14px 18px 30px;
+      }
+      body.log #state {
+        display: block;
+        margin: 0 0 8px;
+        font: 700 13px/1.6 var(--mono);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--ok);
+        border-left: 3px solid var(--ok);
+        padding-left: 8px;
+      }
+      body.log #out {
+        display: block;
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        padding: 10px 12px;
+        border: 1px solid var(--line);
+        border-radius: 5px;
+        background: var(--sunk);
+        font: 12px/1.45 var(--mono);
+        white-space: pre-wrap;
+      }
+
+      /* ── notice toast (DEX MoDz HEN branded) ── */
+      .notice {
+        position: relative;
+        margin: 1em 0;
+        padding: 13px 14px 13px 48px;
+        border: 1px solid #00ff66;
+        border-left: 4px solid #00ff66;
+        border-radius: 4px;
+        background: #130000;
+        color: #ffaaaa;
+        font: 500 13px/1.5 var(--sans);
+        box-shadow: 0 0 22px rgba(0,255,102,.28), inset 0 0 14px rgba(0,255,102,.06);
+        animation: noticeIn .22s ease;
+      }
+      .notice::before {
+        content: '';
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 20px;
+        height: 20px;
+        background: url('dex-logo.svg') center / contain no-repeat;
+        filter: drop-shadow(0 0 5px #00ff66);
+      }
+      .notice::after {
+        content: 'DEX MoDz HEN  ·  DEX MoDz';
+        display: block;
+        margin-top: 5px;
+        font: 700 10px/1 var(--mono);
+        color: #00ff66;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+      @keyframes noticeIn {
+        from { opacity: 0; transform: translateX(-8px); }
+        to   { opacity: 1; transform: none; }
+      }
+
+      .byline {
+        position: fixed;
+        bottom: 9px;
+        left: 11px;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--faint);
+        font: 11px/1 var(--mono);
+        letter-spacing: 0.06em;
+      }
+      .byline img {
+        width: 14px;
+        height: 14px;
+        opacity: 0.5;
+        filter: drop-shadow(0 0 2px #00ff66);
+      }
+
+      .ok   { color: var(--ok); }
+      .bad  { color: var(--bad); }
+      .warn { color: var(--warn); }
+      code  { color: #27834b; }
+    </style>
+  </head>
+  <body>
+    <canvas id="matrix" style="position:fixed;inset:0;width:100%;height:100%;opacity:.16;pointer-events:none;z-index:0"></canvas>
+    <div id="brand">
+      <img src="dex-logo.svg" alt="" />
+      <b>DEX MoDz HEN</b>
+      <span class="brand-sep">//</span>
+      <b style="color:#00ff66;font-size:12px;">DEX MoDz</b>
+    </div>
+    <div id="ramBox">Arbeitsspeicher: wird geprüft …</div>
+    <div id="spin"></div>
+    <div id="msg">Bitte starte deine Konsole neu</div>
+    <div id="wrap">
+      <div id="state"></div>
+      <div id="out"></div>
+    </div>
+    <p class="byline">
+      <img src="dex-logo.svg" alt="" />
+      DEX MoDz HEN &mdash; Eigene Edition
+    </p>
+    <script>
+      (function(){const c=document.getElementById('matrix');if(!c)return;const x=c.getContext('2d');let w,h,d=[];function s(){w=c.width=innerWidth;h=c.height=innerHeight;d=Array(Math.floor(w/17)).fill(1)}s();addEventListener('resize',s);setInterval(()=>{x.fillStyle='rgba(0,0,0,.1)';x.fillRect(0,0,w,h);x.fillStyle='#00ff66';x.font='14px monospace';d.forEach((y,i)=>{x.fillText('DEX01'[Math.random()*5|0],i*17,y*17);if(y*17>h&&Math.random()>.97)d[i]=0;d[i]++})},60)})();
+    </script>
+    <script type="module">
+      // If WebKit restored this page with ?afterglow=done, HEN is already
+      // active — show the success overlay immediately without hitting the
+      // server. This is what causes the black screen on restart: the server
+      // may not be reachable at that exact moment, so the fetch fails and
+      // location.replace('/') fires. We skip the network entirely here.
+      if (new URLSearchParams(location.search).get('afterglow') === 'done') {
+        try { document.body.className = 'done'; } catch (e) {}
+        const _m = document.getElementById('msg');
+        if (_m) _m.textContent = 'HEN AKTIV';
+      } else {
+        await import('./jb-g.js?v=hen184-1402-v3');
+      }
+    </script>
+  </body>
+</html>
